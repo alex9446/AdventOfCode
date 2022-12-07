@@ -15,16 +15,48 @@ for line in commands:
             elif line_split[2] == '..':
                 current_dir.pop()
             else:
-                folder = line_split[2]
-                if folder not in system_tree:
-                    system_tree[folder] = []
-                    system_tree[current_dir[-1]].append(folder)
-                current_dir.append(folder)
+                current_path = '/'.join(current_dir)
+                new_path = f"{current_path}/{line_split[2]}"
+                if new_path not in system_tree:
+                    system_tree[new_path] = []
+                # print(current_path)
+                if new_path not in system_tree[current_path]:
+                    system_tree[current_path].append(new_path)
+                current_dir.append(line_split[2])
     else:
         try:
             filesize = int(line_split[0])
-            system_tree[current_dir[-1]].append(filesize)
+            system_tree['/'.join(current_dir)].append(filesize)
         except ValueError:
-            pass
+            # pass
+            if len(line_split) == 1:
+                continue
+            current_path = '/'.join(current_dir)
+            new_path = f"{current_path}/{line_split[1]}"
+            if new_path not in system_tree[current_path]:
+                system_tree[current_path].append(new_path)
 
-print(system_tree)
+def get_size(folder):
+    size = 0
+    for e in system_tree[folder]:
+        try:
+            size += e
+        except TypeError:
+            size += get_size(e)
+    return size
+
+folder_total = {k:get_size(k) for k in system_tree.keys()}
+# print(sum([size for size in folder_total.values() if size]))
+
+# print(folder_total)
+
+min_space = 30000000-(70000000-folder_total['/'])
+print(min_space)
+
+folder_sorted = sorted(folder_total.items(), key=lambda x:x[1])
+# print(folder_sorted)
+
+for name, size in folder_sorted:
+    if size>min_space:
+        print(name,size)
+        break
