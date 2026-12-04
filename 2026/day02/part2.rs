@@ -1,7 +1,7 @@
 
 use std::collections::HashMap;
 
-use crate::share::get_char_position;
+use crate::day02::share::get_char_position;
 
 pub fn solve(input: &str) -> i64 {
     let waypoints: Vec<char> = "roygbv".chars().collect();
